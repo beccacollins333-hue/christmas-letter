@@ -31,8 +31,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
 .sleigh{position:fixed;top:13vh;left:0;width:330px;z-index:0;pointer-events:none;animation:ride 17s linear infinite}
 @keyframes ride{0%{transform:translate(-360px,60px) rotate(-5deg)}50%{transform:translate(50vw,-10px)}100%{transform:translate(calc(100vw + 60px),50px) rotate(5deg)}}
 .done .sleigh{animation-duration:26s}
-.sound{position:fixed;right:22px;bottom:20px;z-index:9;border:0;border-radius:99px;padding:12px 20px;font:700 15px Figtree,sans-serif;color:#7d101c;background:#fffdf8;cursor:pointer;transition:transform .15s}
-.sound:hover{background:#ffe9c4}.sound:active{transform:scale(.96)}.sound:focus-visible{outline:3px solid #f5a81c;outline-offset:3px}
+.sound{position:fixed;right:22px;bottom:20px;z-index:9;border:0;border-radius:99px;padding:12px 20px;font:700 15px Figtree,sans-serif;color:#7d101c;background:#fffdf8;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .5s,transform .15s}
+.opened .sound{opacity:1;pointer-events:auto}.sound:hover{background:#ffe9c4}.sound:active{transform:scale(.96)}.sound:focus-visible{outline:3px solid #f5a81c;outline-offset:3px}
 
 /* envelope */
 .scene{position:fixed;inset:0;display:grid;place-items:center;perspective:1400px;z-index:3}
@@ -119,7 +119,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
 <svg class="sleigh" viewBox="0 0 330 90" aria-hidden="true"><g fill="#fff"><path d="M8 34Q4 60 26 62H78Q90 60 90 40H70Q66 48 52 46 30 46 26 28 18 22 8 34Z" fill="#e0303c"/><path d="M10 74H88Q100 74 100 62" fill="none" stroke="#f5c451" stroke-width="4" stroke-linecap="round"/><path d="M30 62V74M70 62V74" stroke="#f5c451" stroke-width="3"/><path d="M14 34Q6 8 30 10 46 14 42 40Z" fill="#b9832f"/><path d="M50 46Q46 22 62 20 78 22 76 46Z" fill="#e0303c"/><circle cx="64" cy="16" r="8" fill="#ffd3b3"/><path d="M55 17Q64 34 73 17 70 24 64 22 58 24 55 17Z"/><path d="M54 12Q58-2 74 2L82 8Q76 8 74 13Z" fill="#e0303c"/><circle cx="83" cy="9" r="3.500"/><rect x="53" y="10" width="22" height="4.500" rx="2"/></g><path d="M76 34Q190 20 312 36" stroke="#f5c451" stroke-width="1.500" fill="none"/>
 <g id="deer" fill="#c98b52"><path d="M140 36H168Q174 34 178 22L190 24Q192 30 184 31 180 46 172 48L178 64 172 66 164 50H148L140 66 134 63 140 48Q134 42 140 36Z"/><path d="M180 22Q176 12 182 6M179 14L173 9M184 22Q186 12 192 8" stroke="#c98b52" stroke-width="2.200" fill="none" stroke-linecap="round"/></g><use href="#deer" x="58"/><use href="#deer" x="116"/><circle cx="307" cy="27" r="4.500" fill="#ff3340"/></svg>
 <svg class="land" id="land" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
-<button class="sound" id="sound" type="button">Play music</button>
+<button class="sound" id="sound" type="button">Music off</button>
 
 <div class="scene">
   <button class="env" id="env" aria-label="Open the letter for Mom and Gracie">
@@ -244,20 +244,16 @@ let nb;function jing(t,v){const s=ac.createBufferSource(),f=ac.createBiquadFilte
 function play(t0){let t=t0;SONGS.forEach(S=>{let u=t;S.m.split(' ').forEach(x=>{const d=+x.slice(1)*S.q;ping(N[x[0]],u,.8,1.4);u+=d});
   const b0=t+S.pick*S.q;[...S.c].forEach((c,i)=>S.beats.forEach((b,j)=>{const w=b0+(i*S.bar+b)*S.q,n=CH[c];if(j==0)ping(n[0],w,.7,1,[[1,1],[2,.3]]);else{ping(n[1],w,.28,.5,[[1,1]]);ping(n[2],w,.28,.5,[[1,1]])}jing(w,j?.14:.26)}));
   t=u+.5});return t+.3}
-function music(){try{if(ac)return;ac=new(window.AudioContext||webkitAudioContext)();G=ac.createGain();G.gain.value=.42;const c=ac.createDynamicsCompressor();G.connect(c).connect(ac.destination);
+function music(){try{if(ac)return;ac=new(window.AudioContext||webkitAudioContext)();G=ac.createGain();G.gain.value=.2;const c=ac.createDynamicsCompressor();G.connect(c).connect(ac.destination);
   nb=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
-  next=play(ac.currentTime+.15);ac.onstatechange=label;label();setInterval(()=>{if(next-ac.currentTime<3)next=play(next)},1000)}catch(e){console.error(e)}}
-const label=()=>$('#sound').textContent=ac&&ac.state==='running'?'Turn music off':'Play music';
-$('#sound').onclick=()=>{music();on=ac.state!=='running';on?ac.resume():ac.suspend()};
-// play straight away when the browser allows it, otherwise on the first click or key press
-music();const wake=e=>{if(on&&ac&&ac.state!=='running'&&!(e.target.closest&&e.target.closest('#sound')))ac.resume()};
-['pointerdown','click','keydown'].forEach(k=>addEventListener(k,wake));
+  next=play(ac.currentTime+.15);setInterval(()=>{if(next-ac.currentTime<3)next=play(next)},1000)}catch(e){console.error(e)}}
+$('#sound').onclick=()=>{on=!on;on?ac.resume():ac.suspend();$('#sound').textContent=on?'Music off':'Music on'};
 
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');e.target.querySelectorAll('.rv').forEach(r=>r.classList.add('on'));io.unobserve(e.target)}}),{threshold:.3});
 const A=(el,k,o)=>el.animate(k,{fill:'forwards',easing:'cubic-bezier(.45,.05,.25,1)',...o,duration:calm?1:o.duration}).finished;
 let busy=false,seed=[];
 async function open(){
- if(busy)return;busy=true;
+ if(busy)return;busy=true;music();
  const env=$('#env'),flap=$('#flap'),mini=$('#mini'),letter=$('#letter'),seal=$('#seal');
  B.className='busy';
  await A(seal,[{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(.9)'},{transform:'translate(-50%,-50%) scale(1.050)'}],{duration:260});
